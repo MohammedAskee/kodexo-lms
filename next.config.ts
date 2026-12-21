@@ -12,6 +12,13 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  images: {
+    remotePatterns: [{
+      hostname: "doqmxkvsbmijlletqigv.storage.supabase.co",
+      port: "",
+      protocol: "https",
+    }]
+  }
 };
 
 export default nextConfig;
