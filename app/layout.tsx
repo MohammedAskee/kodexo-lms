@@ -34,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           disableTransitionOnChange
         >
           {children}
-          <Toaster />
+          <Toaster position="bottom-center" richColors />
         </ThemeProvider>
       </body>
     </html>

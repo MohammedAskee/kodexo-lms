@@ -1,16 +1,19 @@
+// admin/courses/[courseId]/edit/_components/CourseStructure.tsx
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { DndContext, DraggableSyntheticListeners, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent, closestCenter } from "@dnd-kit/core";
+import { DndContext, DraggableSyntheticListeners, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent, rectIntersection } from "@dnd-kit/core";
 import { SortableContext, useSortable, verticalListSortingStrategy, sortableKeyboardCoordinates, arrayMove } from "@dnd-kit/sortable";
-import { ReactNode, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { CSS } from "@dnd-kit/utilities";
 import { AdminCourseSingularType } from "@/app/data/admin/admin-get-course";
 import { cn } from "@/lib/utils";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ChevronDown, ChevronRight, DeleteIcon, FileText, GripVertical, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronRight, FileText, GripVertical, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { toast } from "sonner";
+import { reorderChapters, reorderLessons } from "../actions";
 
 interface iAppProps {
     data: AdminCourseSingularType
@@ -26,53 +29,84 @@ interface SortableItemProps {
     }
 }
 
-function SortableItem({ id, children, className, data }: SortableItemProps) {
-    const {
-        attributes,
-        listeners,
-        setNodeRef,
-        transform,
-        transition,
-        isDragging,
-    } = useSortable({ id: id, data: data });
-
-    const style = {
-        transform: CSS.Transform.toString(transform),
-        transition,
-    };
-
-    return (
-        <div
-            ref={setNodeRef}
-            style={style}
-            {...attributes}
-            className={cn("touch-none", className, isDragging ? "z-10" : "")}
-        >
-            {children(listeners)}
-        </div>
-    )
+interface ChapterItem {
+    id: string;
+    title: string;
+    order: number;
+    isOpen: boolean;
+    lessons: {
+        id: string;
+        title: string;
+        order: number;
+    }[];
 }
+
 
 export function CourseStructure({ data }: iAppProps) {
 
-    const initialItems = data.chapter.map((chapter) => ({
-        id: chapter.id,
-        title: chapter.title,
-        order: chapter.position,
-        isOpen: true,
-        lessons: chapter.lessons.map((lesson) => ({
-            id: lesson.id,
-            title: lesson.title,
-            order: lesson.position,
+    const initialItems: ChapterItem[] =
+        data.chapter?.map((chapter) => ({
+            id: chapter.id,
+            title: chapter.title,
+            order: chapter.position,
+            isOpen: true,
+            lessons: chapter.lessons.map((lesson) => ({
+                id: lesson.id,
+                title: lesson.title,
+                order: lesson.position,
+            })),
+        })) ?? [];
 
-        })),
-    })) || [];
+    const [items, setItems] = useState<ChapterItem[]>(initialItems);
 
-    const [items, setItems] = useState(initialItems);
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setItems((prevItems) =>
+            (data.chapter ?? []).map((chapter) => ({
+                id: chapter.id,
+                title: chapter.title,
+                order: chapter.position,
+                isOpen: prevItems.find((item) => item.id === chapter.id)?.isOpen ?? true,
+                lessons: chapter.lessons.map((lesson) => ({
+                    id: lesson.id,
+                    title: lesson.title,
+                    order: lesson.position,
+                })),
+            }))
+        );
+    }, [data.chapter]);
+
+
+    function SortableItem({ id, children, className, data }: SortableItemProps) {
+        const {
+            attributes,
+            listeners,
+            setNodeRef,
+            transform,
+            transition,
+            isDragging,
+        } = useSortable({ id: id, data: data });
+
+        const style = {
+            transform: CSS.Transform.toString(transform),
+            transition,
+        };
+
+        return (
+            <div
+                ref={setNodeRef}
+                style={style}
+                {...attributes}
+                className={cn("touch-none", className, isDragging ? "z-10" : "")}
+            >
+                {children(listeners)}
+            </div>
+        )
+    }
 
     function toggleChapter(chapterId: string) {
         setItems(
-            items.map((chapter) => chapter.id === chapterId ? { ...chapter, isOpen: !chapter.isOpen } : chapter)
+            (prev) => prev.map((chapter) => chapter.id === chapterId ? { ...chapter, isOpen: !chapter.isOpen } : chapter)
         )
     }
 
@@ -85,30 +119,151 @@ export function CourseStructure({ data }: iAppProps) {
         })
     );
 
-
-
     function handleDragEnd(event: DragEndEvent) {
         const { active, over } = event;
 
-        if (!over) return;
+        if (!over || active.id === over.id) return;
 
-        if (active.id !== over.id) {
-            setItems((items) => {
-                const oldIndex = items.findIndex((item) => item.id === active.id);
-                const newIndex = items.findIndex((item) => item.id === over.id);
+        const activeId = active.id;
+        const overId = over.id;
+        const activeType = active.data.current?.type as 'chapter' | 'lesson';
+        const overType = over.data.current?.type as 'chapter' | 'lesson';
+        const courseId = data.id;
 
-                return arrayMove(items, oldIndex, newIndex);
-            });
+        if (activeType === 'chapter') {
+            let targetChapterId = null;
+
+            if (overType === 'chapter') {
+                targetChapterId = overId;
+            } else if (overType === 'lesson') {
+                targetChapterId = over.data.current?.chapterId ?? null;
+            }
+
+            if (!targetChapterId) {
+                toast.error("Invalid target chapter for reordering.");
+                return;
+            }
+
+            const oldIndex = items.findIndex((item) => item.id === active.id);
+            const newIndex = items.findIndex((item) => item.id === targetChapterId);
+
+            if (oldIndex === -1 || newIndex === -1) {
+                toast.error("Invalid chapter index for reordering.");
+                return;
+            }
+
+            const reorderedLocalChapters = arrayMove(items, oldIndex, newIndex);
+
+            const updatedChapterForState = reorderedLocalChapters.map((chapter, index) => ({
+                ...chapter,
+                order: index + 1,
+            }));
+
+            const previousItems = [...items];
+
+            setItems(updatedChapterForState);
+
+            if (courseId) {
+                const chaptersToUpdate = updatedChapterForState.map((chapter) => ({
+                    id: chapter.id,
+                    position: chapter.order,
+                }));
+
+                const reorderChapterPromise = () => reorderChapters(courseId, chaptersToUpdate);
+
+                toast.promise(reorderChapterPromise(), {
+                    loading: 'Reordering Chapters...',
+                    success: (result) => {
+                        if (result.status === "success") return result.message;
+                        throw new Error(result.message || 'Error reordering chapters');
+                    },
+                    error: () => {
+                        setItems(previousItems);
+                        return 'Error reordering chapters. Please try again.';
+                    }
+                });
+            }
+
+            return;
+
+        }
+
+        if (activeType === 'lesson' && overType === 'lesson') {
+            const chapterId = active.data.current?.chapterId;
+            const overChapterId = over.data.current?.chapterId;
+
+            if (!chapterId || chapterId !== overChapterId) {
+                toast.error("Lessons can only be reordered within the same chapter.");
+                return;
+            }
+
+            const chapterIndex = items.findIndex((chapter) => chapter.id === chapterId);
+
+            if (chapterIndex === -1) {
+                toast.error("Invalid chapter for lesson reordering.");
+                return;
+            }
+
+            const chapterToUpdate = items[chapterIndex];
+
+            const oldLessonIndex = chapterToUpdate.lessons.findIndex((lesson) => lesson.id === active.id);
+            const newLessonIndex = chapterToUpdate.lessons.findIndex((lesson) => lesson.id === over.id);
+
+            if (oldLessonIndex === -1 || newLessonIndex === -1) {
+                toast.error("Invalid lesson index for reordering.");
+                return;
+            }
+
+            const reorderedLessons = arrayMove(chapterToUpdate.lessons, oldLessonIndex, newLessonIndex);
+            const updateLessonForState = reorderedLessons.map((lesson, index) => ({
+                ...lesson,
+                order: index + 1,
+            }));
+
+            const newItems = [...items];
+
+            newItems[chapterIndex] = {
+                ...chapterToUpdate,
+                lessons: updateLessonForState,
+            };
+
+            const previousItems = [...items];
+
+            setItems(newItems);
+
+            if (courseId) {
+                const lessonsToUpdate = updateLessonForState.map((lesson) => ({
+                    id: lesson.id,
+                    position: lesson.order,
+                }));
+
+                const reorderLessonPromise = () => reorderLessons(chapterId, lessonsToUpdate, courseId);
+
+                toast.promise(reorderLessonPromise(), {
+                    loading: 'Reordering Lessons...',
+                    success: (result) => {
+                        if (result.status === "success") return result.message;
+                        throw new Error(result.message || 'Error reordering lessons');
+                    },
+                    error: () => {
+                        setItems(previousItems);
+                        return 'Error reordering lessons. Please try again.';
+                    }
+                });
+            }
+
+            return;
         }
     }
 
+
     return (
-        <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd} sensors={sensors}>
+        <DndContext collisionDetection={rectIntersection} onDragEnd={handleDragEnd} sensors={sensors}>
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between border-b border-border">
                     <CardTitle>Chapters</CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="space-y-8">
                     <SortableContext strategy={verticalListSortingStrategy} items={items.map((item) => item.id)}>
                         {items.map((item) => (
                             <SortableItem id={item.id} data={{ type: "chapter" }} key={item.id}>
@@ -169,10 +324,10 @@ export function CourseStructure({ data }: iAppProps) {
                                                                             <Button
                                                                                 type="button"
                                                                                 variant="ghost" size="icon" {...lessonListeners} >
-                                                                                <GripVertical className="size-4" {...lessonListeners} />
+                                                                                <GripVertical className="size-4" />
                                                                             </Button>
                                                                             <FileText className="size-4" />
-                                                                            <Link href={`admin/courses/${data.id}/${item.id}/${lesson.id}`}>{lesson.title}</Link>
+                                                                            <Link href={`/admin/courses/${data.id}/${item.id}/${lesson.id}`}>{lesson.title}</Link>
                                                                         </div>
                                                                         <Button
                                                                             type="button"

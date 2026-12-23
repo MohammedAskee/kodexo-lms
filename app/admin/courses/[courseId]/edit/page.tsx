@@ -45,7 +45,7 @@ export default async function EditRoute({ params }: { params: Params }) {
                             <CardDescription>Manage the structure of the course.</CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <CourseStructure data={data}/>
+                            <CourseStructure data={data} />
                         </CardContent>
                     </Card>
                 </TabsContent>
