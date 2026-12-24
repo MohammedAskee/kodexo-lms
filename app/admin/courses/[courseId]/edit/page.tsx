@@ -1,3 +1,5 @@
+// app/admin/courses/[courseId]/edit/page.tsx
+
 import { adminGetCourse } from "@/app/data/admin/admin-get-course";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -17,20 +19,14 @@ export default async function EditRoute({ params }: { params: Params }) {
 
     return (
         <div className="text-muted-foreground space-y-6">
-            {/* Back button + heading */}
-            <div className="flex items-start gap-3">
-                <Link
-                    href="/admin/courses"
-                    className={buttonVariants({ variant: "outline", size: "icon", className: "shrink-0 mt-0.5" })}
-                    aria-label="Back to courses"
-                >
-                    <ArrowLeft className="size-4" />
-                </Link>
-                <h1 className="text-3xl font-bold leading-tight wrap-break-word min-w-0">
-                    Edit Course:{" "}
-                    <span className="text-primary underline">{data.title}</span>
-                </h1>
-            </div>
+            <Link href={`/admin/courses`} className={buttonVariants({ variant: "glass", className: "mb-4" })}>
+                <ArrowLeft className="size-4" />
+                <span>Go Back</span>
+            </Link>
+            <h1 className="text-3xl font-bold leading-tight wrap-break-word min-w-0">
+                Edit Course:{" "}
+                <span className="text-primary underline">{data.title}</span>
+            </h1>
 
             <Tabs defaultValue="basic-info" className="w-full">
                 <TabsList className="grid grid-cols-2 w-full gap-2">

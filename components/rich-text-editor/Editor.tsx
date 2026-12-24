@@ -6,7 +6,31 @@ import StarterKit from "@tiptap/starter-kit";
 import { Menubar } from "./Menubar";
 import TextAlign from "@tiptap/extension-text-align";
 
-export function RichTextEditor({field}: {field: any}) {
+
+function parseEditorContent(value: unknown) {
+    if (!value) {
+        return "<p>Your Description Here</p>";
+    }
+
+    if (typeof value !== "string") {
+        return value;
+    }
+
+    const trimmed = value.trim();
+    if (!trimmed.startsWith("{") && !trimmed.startsWith("[")) {
+        return value;
+    }
+
+    try {
+        return JSON.parse(trimmed);
+    } catch {
+        return value;
+    }
+}
+
+
+export function RichTextEditor({ field }: { field: any }) {
+
     const editor = useEditor({
         extensions: [StarterKit, TextAlign.configure({
             types: ["heading", "paragraph"]
@@ -20,7 +44,8 @@ export function RichTextEditor({field}: {field: any}) {
         onUpdate: ({ editor }) => {
             field.onChange(JSON.stringify(editor.getJSON()));
         },
-        content: field.value ? JSON.parse(field.value) : "<p>Hello World!</p>",
+        content: parseEditorContent(field.value),
+
     });
 
     if (!editor) {

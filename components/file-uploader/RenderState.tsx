@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { CloudUploadIcon, ImageIcon, Loader2Icon, XIcon } from "lucide-react";
+import { CloudUploadIcon, ImageIcon, Loader2Icon, Trash2Icon, XIcon } from "lucide-react";
 import { Button } from "../ui/button";
 import Image from "next/image"
 
@@ -29,16 +29,35 @@ export function RenderErrorState() {
     )
 }
 
-export function RenderUploadedState({ previewUrl, isDeleting, handleRemoveFile }: { previewUrl: string; isDeleting: boolean; handleRemoveFile: () => void }) {
+export function RenderUploadedState({
+    previewUrl,
+    isDeleting,
+    handleRemoveFile,
+    fileType
+}: {
+    previewUrl: string;
+    isDeleting: boolean;
+    handleRemoveFile: () => void;
+    fileType: "image" | "video";
+}) {
     return (
-        <div className="relative w-full h-full">
-            <Image src={previewUrl} alt="Uploaded File" className="object-contain" sizes="(max-width: 768px) 100vw, 50vw" fill />
+        <div className="relative group w-full h-full flex items-center justify-center">
+            {fileType === "video" ? (
+                <video
+                    src={previewUrl}
+                    controls className="w-full h-full rounded-md " controlsList="nodownload noplaybackrate"
+                    onContextMenu={(e) => e.preventDefault()} />
+            ) : (
+                <Image
+                    src={previewUrl}
+                    alt="Uploaded File" className="object-contain" sizes="(max-width: 768px) 100vw, 50vw" fill />
+            )}
             <Button type="button" variant="destructive" size="icon" className={cn(
                 "absolute top-4 right-4",
             )} disabled={isDeleting} onClick={handleRemoveFile}>
                 {isDeleting
                     ? <Loader2Icon className="size-4 animate-spin" />
-                    : <XIcon className="size-4" />
+                    : <Trash2Icon className="size-4" />
                 }
             </Button>
         </div>

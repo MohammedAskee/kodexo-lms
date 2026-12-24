@@ -9,7 +9,6 @@ import { toast } from "sonner";
 import { v4 as uuidv4 } from "uuid";
 import { useConstructUrl } from "@/hooks/use-construct-url";
 
-const MAX_SIZE_BYTES = 5 * 1024 * 1024;
 
 interface UploaderState {
     id: string | null;
@@ -20,15 +19,16 @@ interface UploaderState {
     isDeleting: boolean;
     error: boolean;
     objectUrl?: string;
-    fileType: "image";
+    fileType: "image" | "video";
 }
 
 interface iAppProps {
     value?: string;
     onChange?: (value: string) => void;
+    fileTypeAccepted: "image" | "video";
 }
 
-export function Uploader({ value, onChange }: iAppProps) {
+export function Uploader({ value, onChange, fileTypeAccepted }: iAppProps) {
     const fileUrl = useConstructUrl(value);
 
     const [fileState, setFileState] = useState<UploaderState>({
@@ -38,7 +38,7 @@ export function Uploader({ value, onChange }: iAppProps) {
         uploading: false,
         progress: 0,
         isDeleting: false,
-        fileType: "image",
+        fileType: fileTypeAccepted,
         key: value,
         objectUrl: fileUrl || undefined,
     });
@@ -60,7 +60,7 @@ export function Uploader({ value, onChange }: iAppProps) {
                     fileName: file.name,
                     contentType: file.type,
                     size: file.size,
-                    isImage: true,
+                    isImage: fileTypeAccepted === "image" ? true : false,
                 }),
             });
 
@@ -131,7 +131,7 @@ export function Uploader({ value, onChange }: iAppProps) {
                 error: true,
             }));
         }
-    }, [onChange]);
+    }, [fileTypeAccepted, onChange]);
 
     const onDrop = useCallback((acceptedFiles: File[]) => {
         // Handle the accepted files here
@@ -150,12 +150,12 @@ export function Uploader({ value, onChange }: iAppProps) {
                 error: false,
                 id: uuidv4(),
                 isDeleting: false,
-                fileType: "image",
+                fileType: fileTypeAccepted,
             });
 
             uploadFile(file);
         }
-    }, [fileState.objectUrl, uploadFile]);
+    }, [fileState.objectUrl, uploadFile, fileTypeAccepted]);
 
 
     async function handleRemoveFile() {
@@ -199,7 +199,7 @@ export function Uploader({ value, onChange }: iAppProps) {
                 objectUrl: undefined,
                 key: undefined,
                 error: false,
-                fileType: "image",
+                fileType: fileTypeAccepted,
                 id: null,
             }));
 
@@ -248,7 +248,10 @@ export function Uploader({ value, onChange }: iAppProps) {
 
         if (fileState.objectUrl) {
             return (
-                <RenderUploadedState previewUrl={fileState.objectUrl} handleRemoveFile={handleRemoveFile} isDeleting={fileState.isDeleting} />
+                <RenderUploadedState
+                    previewUrl={fileState.objectUrl} handleRemoveFile={handleRemoveFile} isDeleting={fileState.isDeleting}
+                    fileType={fileState.fileType}
+                />
             )
         }
 
@@ -265,22 +268,17 @@ export function Uploader({ value, onChange }: iAppProps) {
         }
     }, [fileState.objectUrl]);
 
-    const { acceptedFiles, getRootProps, getInputProps, isDragActive } =
+    const { getRootProps, getInputProps, isDragActive } =
         useDropzone({
             onDrop,
-            accept: { "image/*": [] },
+            accept: fileTypeAccepted === "image" ? { "image/*": [] } : { "video/*": [] },
             maxFiles: 1,
             multiple: false,
-            maxSize: MAX_SIZE_BYTES,
+            maxSize: fileTypeAccepted === "image" ? 5 * 1024 * 1024 : 50 * 1024 * 1024, // 5MB for images, 50MB for videos
             onDropRejected: rejectedFiles,
             disabled: fileState.uploading || (!!fileState.objectUrl && !fileState.error),
         });
 
-    const files = acceptedFiles.map((file) => (
-        <li key={file.name}>
-            {file.name} - {file.size} bytes
-        </li>
-    ));
 
     return (
         <section className="container">
@@ -298,10 +296,6 @@ export function Uploader({ value, onChange }: iAppProps) {
                     {renderContent()}
                 </CardContent>
             </Card>
-            <aside className="mt-4">
-                <h4 className="font-semibold">Files</h4>
-                <ul>{files}</ul>
-            </aside>
         </section>
     );
 }

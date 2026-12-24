@@ -160,7 +160,7 @@ export default function EditCourseForm({ data }: iAppProps) {
                         render={({ field, fieldState }) => (
                             <Field className="w-full" >
                                 <FieldLabel htmlFor={field.name}>Thumbnail Image</FieldLabel>
-                                <Uploader onChange={field.onChange} value={field.value} />
+                                <Uploader onChange={field.onChange} value={field.value} fileTypeAccepted="image"/>
                                 {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                             </Field>
                         )}
