@@ -19,11 +19,13 @@ import { tryCatch } from "@/hooks/try-catch";
 import { CreateCourse } from "./actions";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { useConfetti } from "@/hooks/use-confetti";
 
 export default function CourseCreatePage() {
 
     const [isPending, startTransition] = useTransition();
     const router = useRouter();
+    const { triggerConfetti } = useConfetti();
 
     // Initialize the form using react-hook-form and zod for validation
     const form = useForm<CourseSchemaType>({
@@ -54,6 +56,7 @@ export default function CourseCreatePage() {
 
             if (result.status === "success") {
                 toast.success(result.message);
+                triggerConfetti();
                 form.reset();
                 router.push("/admin/courses");
             } else if (result.status === "error") {
