@@ -33,7 +33,12 @@ export function EnrollmentButton({ courseId }: { courseId: string }) {
     }
 
     return (
-        <Button className="w-full" onClick={onSubmit} disabled={isPending}>
+        <Button
+            className="w-full cursor-pointer shadow-lg shadow-primary/20"
+            size="lg"
+            onClick={onSubmit}
+            disabled={isPending}
+        >
             {isPending ? (
                 <>
                     <Loader2Icon className="size-4 animate-spin" />

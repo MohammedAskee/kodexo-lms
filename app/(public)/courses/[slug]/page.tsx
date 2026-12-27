@@ -13,6 +13,7 @@ import { checkIfCourseBought } from "@/app/data/user/user-is-enrolled";
 import Link from "next/link";
 import { EnrollmentButton } from "./_components/EnrollmentButton";
 import { buttonVariants } from "@/components/ui/button";
+import { BackButton } from "./_components/BackButton";
 
 type Params = Promise<{ slug: string }>;
 
@@ -154,97 +155,158 @@ async function CourseDetail({ params }: { params: Params }) {
             {/* Right Col */}
             <div className="order-2 lg:col-span-1">
                 <div className="sticky top-20">
-                    <Card className="py-0">
-                        <CardContent className="p-6">
-                            <div className="flex items-center justify-between mb-6">
-                                <span className="text-lg font-medium">Price:</span>
-                                <span className="text-2xl font-bold text-primary">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(course.price)}</span>
+                    <Card className="relative overflow-hidden border-border/60 bg-card/70 backdrop-blur-xl shadow-[0_8px_40px_-12px_rgba(0,0,0,0.35)] py-0">
+                        {/* Ambient corner glow */}
+                        <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-primary/15 blur-3xl"
+                        />
+                        {/* Top gradient hairline */}
+                        <div
+                            aria-hidden="true"
+                            className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-primary/60 to-transparent"
+                        />
+
+                        <CardContent className="relative p-0">
+                            {/* Price Header */}
+                            <div className="px-6 py-4">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                                            One-time payment
+                                        </p>
+                                        <p className="mt-1 text-3xl font-bold tracking-tight tabular-nums">
+                                            {new Intl.NumberFormat("en-US", {
+                                                style: "currency",
+                                                currency: "USD",
+                                            }).format(course.price)}
+                                        </p>
+                                    </div>
+                                    <Badge
+                                        variant="secondary"
+                                        className="border border-primary/20 bg-primary/10 text-primary hover:bg-primary/10"
+                                    >
+                                        Full access
+                                    </Badge>
+                                </div>
                             </div>
 
-                            <div className="mb-6 space-y-4 rounded-lg bg-muted p-4">
-                                <h4 className="font-medium">What you will learn: </h4>
-                                <div className="flex flex-col gap-6">
-                                    <div className="flex items-center gap-3">
-                                        <div className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-primary">
+                            {/* Faded divider */}
+                            <div className="h-px bg-linear-to-r from-transparent via-border to-transparent" />
+
+                            <div className="p-6 space-y-4">
+                                {/* Bento Stats Grid */}
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div className="group flex flex-col gap-2 rounded-xl border border-border/50 bg-muted/30 p-3.5 transition-colors hover:border-primary/30 hover:bg-muted/50">
+                                        <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
                                             <Clock className="size-4" />
                                         </div>
                                         <div>
-                                            <p className="text-sm font-medium">Duration</p>
-                                            <p className="text-xs text-muted-foreground">{course.duration} hours</p>
+                                            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                                                Duration
+                                            </p>
+                                            <p className="text-sm font-semibold">
+                                                {course.duration} hours
+                                            </p>
                                         </div>
                                     </div>
-                                    <div className="flex items-center gap-3">
-                                        <div className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-primary">
+
+                                    <div className="group flex flex-col gap-2 rounded-xl border border-border/50 bg-muted/30 p-3.5 transition-colors hover:border-primary/30 hover:bg-muted/50">
+                                        <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
                                             <Signal className="size-4" />
                                         </div>
                                         <div>
-                                            <p className="text-sm font-medium">Difficulty Level</p>
-                                            <p className="text-xs text-muted-foreground">{course.level}</p>
+                                            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                                                Level
+                                            </p>
+                                            <p className="text-sm font-semibold">
+                                                {course.level}
+                                            </p>
                                         </div>
                                     </div>
-                                    <div className="flex items-center gap-3">
-                                        <div className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-primary">
+
+                                    <div className="group flex flex-col gap-2 rounded-xl border border-border/50 bg-muted/30 p-3.5 transition-colors hover:border-primary/30 hover:bg-muted/50">
+                                        <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
                                             <LayoutGrid className="size-4" />
                                         </div>
                                         <div>
-                                            <p className="text-sm font-medium">Category</p>
-                                            <p className="text-xs text-muted-foreground">{course.category}</p>
+                                            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                                                Category
+                                            </p>
+                                            <p className="text-sm font-semibold truncate">
+                                                {course.category}
+                                            </p>
                                         </div>
                                     </div>
-                                    <div className="flex items-center gap-3">
-                                        <div className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-primary">
+
+                                    <div className="group flex flex-col gap-2 rounded-xl border border-border/50 bg-muted/30 p-3.5 transition-colors hover:border-primary/30 hover:bg-muted/50">
+                                        <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
                                             <BookOpen className="size-4" />
                                         </div>
                                         <div>
-                                            <p className="text-sm font-medium">Total Lessons</p>
-                                            <p className="text-xs text-muted-foreground">{course.chapter.reduce(
-                                                (total, chapter) => total + chapter.lessons.length,
-                                                0
-                                            )}{" "}
+                                            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                                                Lessons
+                                            </p>
+                                            <p className="text-sm font-semibold">
                                                 {course.chapter.reduce(
-                                                    (total, chapter) => total + chapter.lessons.length,
+                                                    (total, chapter) =>
+                                                        total + chapter.lessons.length,
                                                     0
-                                                ) === 1
-                                                    ? "Lesson"
-                                                    : "Lessons"}</p>
+                                                )}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Includes */}
+                                <div className="space-y-3">
+                                    <h4 className="text-sm font-semibold tracking-tight">
+                                        This course includes
+                                    </h4>
+                                    <ul className="space-y-2.5">
+                                        {[
+                                            "Lifetime access",
+                                            "Access on mobile and desktop",
+                                            "Certificate of completion",
+                                        ].map((item) => (
+                                            <li
+                                                key={item}
+                                                className="flex items-center gap-2.5 text-sm"
+                                            >
+                                                <div className="flex size-5 shrink-0 items-center justify-center rounded-full bg-green-500/15 text-green-500">
+                                                    <CheckIcon className="size-3" />
+                                                </div>
+                                                <span>{item}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+
+                                {/* CTA */}
+                                <div className="space-y-3 pt-1">
+                                    {isEnrolled ? (
+                                        <Link
+                                            href="/dashboard"
+                                            className={buttonVariants({
+                                                size: "lg",
+                                                className:
+                                                    "w-full cursor-pointer shadow-lg shadow-primary/20",
+                                            })}
+                                        >
+                                            Watch Course
+                                        </Link>
+                                    ) : (
+                                        <EnrollmentButton courseId={course.id} />
+                                    )}
+
+                                    {/* Trust pill */}
+                                    <div className="flex justify-center">
+                                        <div className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/40 px-3 py-1 text-xs text-muted-foreground">
+                                            30-day money-back guarantee
                                         </div>
                                     </div>
                                 </div>
                             </div>
-
-                            <div className="mb-6 space-y-2">
-                                <h4>This Course Includes:</h4>
-                                <ul className="space-y-3">
-                                    <li className="flex items-center gap-2 text-sm">
-                                        <div className="rounded-full bg-green-500/10 text-green-500 p-1">
-                                            <CheckIcon className="size-3" />
-                                        </div>
-                                        <span>Lifetime Access</span>
-                                    </li>
-                                    <li className="flex items-center gap-2 text-sm">
-                                        <div className="rounded-full bg-green-500/10 text-green-500 p-1">
-                                            <CheckIcon className="size-3" />
-                                        </div>
-                                        <span>Access via Mobile and Desktop</span>
-                                    </li>
-                                    <li className="flex items-center gap-2 text-sm">
-                                        <div className="rounded-full bg-green-500/10 text-green-500 p-1">
-                                            <CheckIcon className="size-3" />
-                                        </div>
-                                        <span>Certificate of Completion</span>
-                                    </li>
-                                </ul>
-                            </div>
-
-                            {isEnrolled ? (
-                                <Link href="/dashboard" className={buttonVariants({className: "w-full"})}>
-                                    Watch Course
-                                </Link>
-                            ) : (
-                                <EnrollmentButton courseId={course.id}/>
-                            )}
-
-                            <p className="mt-3 text-center text-xs text-muted-foreground">Risk-free for 30 days — full money-back guarantee</p>
                         </CardContent>
                     </Card>
                 </div>
