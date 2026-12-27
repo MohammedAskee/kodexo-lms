@@ -8,6 +8,7 @@ import { CourseStructure } from "./_components/CourseStructure";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { BackButton } from "@/app/(public)/courses/[slug]/_components/BackButton";
 
 export const instant = false;
 
@@ -19,10 +20,7 @@ export default async function EditRoute({ params }: { params: Params }) {
 
     return (
         <div className="text-muted-foreground space-y-6">
-            <Link href={`/admin/courses`} className={buttonVariants({ variant: "glass", className: "mb-4" })}>
-                <ArrowLeft className="size-4" />
-                <span>Go Back</span>
-            </Link>
+            <BackButton />
             <h1 className="text-3xl font-bold leading-tight wrap-break-word min-w-0">
                 Edit Course:{" "}
                 <span className="text-primary underline">{data.title}</span>

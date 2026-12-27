@@ -16,7 +16,8 @@ import {
 import { LayoutDashboardIcon, ListIcon, ChartBarIcon, FolderIcon, UsersIcon, CameraIcon, FileTextIcon, Settings2Icon, CircleHelpIcon, SearchIcon } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
-import Logo from "@/public/logo.png"
+import LogoLight from "@/public/logo-light.png";
+import LogoDark from "@/public/logo-dark.png";
 
 const data = {
   navMain: [
@@ -157,7 +158,16 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               className="data-[slot=sidebar-menu-button]:p-1.5!"
               render={<Link href="/" />}
             >
-              <Image src={Logo} alt="Kodexo Logo" className="size-5" />
+              <Image
+                                      src={LogoLight}
+                                      alt="KodexoLogo"
+                                      className="size-7 dark:hidden"
+                                  />
+                                  <Image
+                                      src={LogoDark}
+                                      alt="KodexoLogo"
+                                      className="size-7 hidden dark:block"
+                                  />
               <span className="text-base font-semibold">Kodexo LMS.</span>
             </SidebarMenuButton>
           </SidebarMenuItem>

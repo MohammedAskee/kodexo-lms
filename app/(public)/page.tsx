@@ -60,7 +60,7 @@ export default function Home() {
             />
             {/* Hero */}
             <section className="relative pt-20 pb-20 md:pt-28 md:pb-24">
-                <div className="flex flex-col items-center text-center space-y-6 max-w-4xl mx-auto">
+                <div className="flex flex-col items-center text-center space-y-6 max-w-5xl mx-auto">
                     <Badge
                         variant="outline"
                         className="px-5 py-3 text-xs font-medium gap-2 bg-background/80 backdrop-blur-sm  border-border/80 text-muted-foreground"
@@ -69,7 +69,7 @@ export default function Home() {
                         The future of online education
                     </Badge>
 
-                    <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-balance">
+                    <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-balance mt-10">
                         Elevate your{" "}
                         <span className="text-primary">Learning</span>{" "}
                         Experience

@@ -1,3 +1,5 @@
+import "server-only";
+
 import { prisma } from "@/lib/db";
 import { cacheLife, cacheTag } from "next/cache";
 

@@ -13,7 +13,6 @@ import { checkIfCourseBought } from "@/app/data/user/user-is-enrolled";
 import Link from "next/link";
 import { EnrollmentButton } from "./_components/EnrollmentButton";
 import { buttonVariants } from "@/components/ui/button";
-import { BackButton } from "./_components/BackButton";
 
 type Params = Promise<{ slug: string }>;
 
