@@ -129,7 +129,10 @@ export default function CourseCreatePage() {
                                 <Button type="button" className="w-fit" onClick={() => {
                                     const titleValue = form.getValues("title")
 
-                                    const slug = slugify(titleValue);
+                                    const slug = slugify(titleValue, {
+                                        lower: true,
+                                        strict: true
+                                    });
 
                                     form.setValue("slug", slug, { shouldValidate: true })
 
@@ -179,7 +182,7 @@ export default function CourseCreatePage() {
                                 render={({ field, fieldState }) => (
                                     <Field className="w-full" >
                                         <FieldLabel htmlFor={field.name}>Thumbnail Image</FieldLabel>
-                                        <Uploader onChange={field.onChange} value={field.value} fileTypeAccepted="image"/>
+                                        <Uploader onChange={field.onChange} value={field.value} fileTypeAccepted="image" />
                                         {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                                     </Field>
                                 )}

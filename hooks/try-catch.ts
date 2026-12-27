@@ -1,3 +1,5 @@
+import { unstable_rethrow } from "next/navigation";
+
 // Types for the result object with discriminated union
 type Success<T> = {
   data: T;
@@ -19,6 +21,9 @@ export async function tryCatch<T, E = Error>(
     const data = await promise;
     return { data, error: null };
   } catch (error) {
+    // Re-throw Next.js internal control-flow errors (redirect, notFound)
+    // so they are not swallowed and treated as real errors by callers.
+    unstable_rethrow(error);
     return { data: null, error: error as E };
   }
 }

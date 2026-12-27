@@ -9,13 +9,17 @@ import { Separator } from "@/components/ui/separator";
 import { RenderDescription } from "@/components/rich-text-editor/RenderDescription";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { checkIfCourseBought } from "@/app/data/user/user-is-enrolled";
+import Link from "next/link";
+import { EnrollmentButton } from "./_components/EnrollmentButton";
+import { buttonVariants } from "@/components/ui/button";
 
 type Params = Promise<{ slug: string }>;
 
 async function CourseDetail({ params }: { params: Params }) {
     const { slug } = await params;
     const course = await getIndividualCourse(slug);
+    const isEnrolled = await checkIfCourseBought(course.id);
 
     const baseUrl = env.NEXT_PUBLIC_AWS_URL_S3.replace(/\/+$/, "");
     const bucket = env.NEXT_PUBLIC_S3_BUCKET_NAME_IMAGES.replace(/^\/+|\/+$/g, "");
@@ -213,26 +217,33 @@ async function CourseDetail({ params }: { params: Params }) {
                                 <ul className="space-y-3">
                                     <li className="flex items-center gap-2 text-sm">
                                         <div className="rounded-full bg-green-500/10 text-green-500 p-1">
-                                            <CheckIcon className="size-3"/>
+                                            <CheckIcon className="size-3" />
                                         </div>
                                         <span>Lifetime Access</span>
                                     </li>
                                     <li className="flex items-center gap-2 text-sm">
                                         <div className="rounded-full bg-green-500/10 text-green-500 p-1">
-                                            <CheckIcon className="size-3"/>
+                                            <CheckIcon className="size-3" />
                                         </div>
                                         <span>Access via Mobile and Desktop</span>
                                     </li>
                                     <li className="flex items-center gap-2 text-sm">
                                         <div className="rounded-full bg-green-500/10 text-green-500 p-1">
-                                            <CheckIcon className="size-3"/>
+                                            <CheckIcon className="size-3" />
                                         </div>
                                         <span>Certificate of Completion</span>
                                     </li>
                                 </ul>
                             </div>
 
-                            <Button className="w-full">Enroll Now</Button>
+                            {isEnrolled ? (
+                                <Link href="/dashboard" className={buttonVariants({className: "w-full"})}>
+                                    Watch Course
+                                </Link>
+                            ) : (
+                                <EnrollmentButton courseId={course.id}/>
+                            )}
+
                             <p className="mt-3 text-center text-xs text-muted-foreground">Risk-free for 30 days — full money-back guarantee</p>
                         </CardContent>
                     </Card>
@@ -242,13 +253,18 @@ async function CourseDetail({ params }: { params: Params }) {
     );
 }
 
+
+// Skeleton Fallback Component
 function CourseDetailFallback() {
     return (
         <div aria-busy="true" className="mt-5 grid grid-cols-1 gap-8 lg:grid-cols-3">
+            {/* Left Column */}
             <div className="order-1 lg:col-span-2">
+                {/* Thumbnail */}
                 <Skeleton className="aspect-video w-full rounded-xl" />
 
                 <div className="mt-8 space-y-6">
+                    {/* Title + small description */}
                     <div className="space-y-4">
                         <Skeleton className="h-9 w-3/4 rounded-xl" />
                         <div className="space-y-2">
@@ -257,12 +273,104 @@ function CourseDetailFallback() {
                         </div>
                     </div>
 
+                    {/* Badges */}
                     <div className="flex flex-wrap gap-4">
                         <Skeleton className="h-7 w-28 rounded-xl" />
                         <Skeleton className="h-7 w-36 rounded-xl" />
                         <Skeleton className="h-7 w-28 rounded-xl" />
                     </div>
+
                     <Separator />
+
+                    {/* Course Description */}
+                    <div className="space-y-4">
+                        <Skeleton className="h-8 w-56 rounded-xl" />
+                        <div className="space-y-2">
+                            <Skeleton className="h-4 w-full rounded-md" />
+                            <Skeleton className="h-4 w-full rounded-md" />
+                            <Skeleton className="h-4 w-4/5 rounded-md" />
+                            <Skeleton className="h-4 w-3/4 rounded-md" />
+                        </div>
+                    </div>
+                </div>
+
+                {/* Course Content */}
+                <div className="mt-12 space-y-6">
+                    <div className="flex items-center justify-between">
+                        <Skeleton className="h-8 w-48 rounded-xl" />
+                        <Skeleton className="h-4 w-40 rounded-md" />
+                    </div>
+
+                    {/* Chapter cards */}
+                    <div className="space-y-4">
+                        {Array.from({ length: 3 }).map((_, index) => (
+                            <Card key={index} className="p-0 overflow-hidden border-2 gap-0">
+                                <CardContent className="p-6">
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-4">
+                                            <Skeleton className="size-10 rounded-full" />
+                                            <div className="space-y-2">
+                                                <Skeleton className="h-5 w-48 rounded-md" />
+                                                <Skeleton className="h-3 w-20 rounded-md" />
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center gap-4">
+                                            <Skeleton className="h-6 w-20 rounded-md" />
+                                            <Skeleton className="size-5 rounded-md" />
+                                        </div>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        ))}
+                    </div>
+                </div>
+            </div>
+
+            {/* Right Column */}
+            <div className="order-2 lg:col-span-1">
+                <div className="sticky top-20">
+                    <Card className="py-0">
+                        <CardContent className="p-6">
+                            {/* Price */}
+                            <div className="flex items-center justify-between mb-6">
+                                <Skeleton className="h-5 w-14 rounded-md" />
+                                <Skeleton className="h-8 w-28 rounded-md" />
+                            </div>
+
+                            {/* What you will learn */}
+                            <div className="mb-6 space-y-4 rounded-lg bg-muted p-4">
+                                <Skeleton className="h-4 w-40 rounded-md" />
+                                <div className="flex flex-col gap-6">
+                                    {Array.from({ length: 4 }).map((_, i) => (
+                                        <div key={i} className="flex items-center gap-3">
+                                            <Skeleton className="size-8 rounded-full" />
+                                            <div className="space-y-2">
+                                                <Skeleton className="h-3 w-24 rounded-md" />
+                                                <Skeleton className="h-3 w-16 rounded-md" />
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Includes */}
+                            <div className="mb-6 space-y-2">
+                                <Skeleton className="h-4 w-36 rounded-md" />
+                                <ul className="space-y-3">
+                                    {Array.from({ length: 3 }).map((_, i) => (
+                                        <li key={i} className="flex items-center gap-2">
+                                            <Skeleton className="size-5 rounded-full" />
+                                            <Skeleton className="h-3 w-40 rounded-md" />
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+
+                            {/* CTA + guarantee */}
+                            <Skeleton className="h-10 w-full rounded-md" />
+                            <Skeleton className="mt-3 h-3 w-56 mx-auto rounded-md" />
+                        </CardContent>
+                    </Card>
                 </div>
             </div>
         </div>
