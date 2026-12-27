@@ -30,7 +30,7 @@ export function LoginForm() {
                     onSuccess: () => {
                         toast.success("Successfully signed in with Github! You will be redirected...");
                     },
-                    onError: (error) => {
+                    onError: () => {
                         toast.error("Internal Server Error!");
                     },
                 },
@@ -48,7 +48,7 @@ export function LoginForm() {
                         toast.success("OTP sent to your email! Please check your inbox.");
                         router.push(`/verify-request?email=${email}`)
                     },
-                    onError: (error) => {
+                    onError: () => {
                         toast.error("Error sending OTP! Please try again.");
                     }
                 }

@@ -1,76 +1,35 @@
-"use client";
+import { Suspense } from "react";
+import VerifyRequest from "./VerifyRequest";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-    InputOTP,
-    InputOTPGroup,
-    InputOTPSeparator,
-    InputOTPSlot,
-} from "@/components/ui/input-otp";
-import { authClient } from "@/lib/auth-client";
-import { Loader2, Send } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useState, useTransition } from "react";
-import { toast } from "sonner";
-
-
-export default function VerifyRequest() {
-    const router = useRouter();
-    const [otp, setotp] = useState("");
-    const [emailPending, startTransition] = useTransition();
-    const params = useSearchParams();
-    const email = params.get('email') as string;
-    const isOtpComplete = otp.length === 6;
-
-    function verifyOtp() {
-        startTransition(async () => {
-            await authClient.signIn.emailOtp({
-                email: email,
-                otp: otp,
-                fetchOptions: {
-                    onSuccess: () => {
-                        toast.success("Email verified! You will be redirected...");
-                        router.push("/");
-                    },
-                    onError: () => {
-                        toast.error("Error verifying your email! Please try again.");
-                    }
-                }
-            })
-        });
-    };
-
+function VerifyRequestFallback() {
     return (
         <Card className="w-full mx-auto">
-            <CardHeader className="text-center">
-                <CardTitle className="text-xl">Please check your email</CardTitle>
-                <CardDescription>We have sent you a 6-digit OTP verification code to your inbox, please enter it below to verify your email.</CardDescription>
+            <CardHeader className="text-center space-y-2">
+                <Skeleton className="h-6 w-48 mx-auto rounded-md" />
+                <Skeleton className="h-4 w-full rounded-md" />
+                <Skeleton className="h-4 w-4/5 mx-auto rounded-md" />
             </CardHeader>
-
             <CardContent className="space-y-6">
                 <div className="flex flex-col items-center space-y-2">
-                    <InputOTP value={otp} onChange={(value) => setotp(value)} maxLength={6} containerClassName="gap-2"> {/* gap is not working as expected */}
-                        <InputOTPGroup>
-                            <InputOTPSlot index={0} />
-                            <InputOTPSlot index={1} />
-                            <InputOTPSlot index={2} />
-                        </InputOTPGroup>
-                        <InputOTPSeparator />
-                        <InputOTPGroup>
-                            <InputOTPSlot index={3} />
-                            <InputOTPSlot index={4} />
-                            <InputOTPSlot index={5} />
-                        </InputOTPGroup>
-                    </InputOTP>
-                    <p className="text-sm text-muted-foreground">Enter the 6-digit code sent to your email</p>
+                    <div className="flex gap-2">
+                        {Array.from({ length: 6 }).map((_, i) => (
+                            <Skeleton key={i} className="size-10 rounded-md" />
+                        ))}
+                    </div>
+                    <Skeleton className="h-4 w-64 rounded-md" />
                 </div>
-                <Button onClick={verifyOtp} disabled={emailPending || !isOtpComplete} className="w-full">
-                    {emailPending ? (<>
-                        <Loader2 className="size-4 animate-spin" /> <span>Verifying OTP</span> </>)
-                        : "Verify Account"}
-                </Button>
+                <Skeleton className="h-10 w-full rounded-md" />
             </CardContent>
         </Card>
-    )
+    );
+}
+
+export default function VerifyRequestPage() {
+    return (
+        <Suspense fallback={<VerifyRequestFallback />}>
+            <VerifyRequest />
+        </Suspense>
+    );
 }
