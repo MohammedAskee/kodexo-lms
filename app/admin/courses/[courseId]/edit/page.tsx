@@ -5,9 +5,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import EditCourseForm from "./_components/EditCourseForm";
 import { CourseStructure } from "./_components/CourseStructure";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
 import { BackButton } from "@/app/(public)/courses/[slug]/_components/BackButton";
 
 export const instant = false;

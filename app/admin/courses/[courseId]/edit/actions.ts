@@ -8,6 +8,8 @@ import { prisma } from "@/lib/db";
 import { ApiResponse } from "@/lib/types";
 import { chapterSchema, ChapterSchemaType, courseSchema, CourseSchemaType, lessonSchema, LessonSchemaType } from "@/lib/zodSchemas";
 import { revalidatePath } from "next/cache";
+import { stripe } from "@/lib/stripe";
+import { env } from "@/lib/env";
 
 const aj = arcjet
     .withRule(
@@ -56,13 +58,64 @@ export async function editCourse(
             }
         }
 
+        const existingCourse = await prisma.course.findUnique({
+            where: {
+                id: courseId,
+                userId: user?.user.id as string,
+            },
+            select: {
+                id: true,
+                title: true,
+                smallDescription: true,
+                price: true,
+                fileKey: true,
+                stripePriceId: true,
+            },
+        });
+
+        if (!existingCourse) {
+            return {
+                status: "error",
+                message: "Course not found",
+            };
+        }
+
+        const thumbnailUrl = `${env.NEXT_PUBLIC_AWS_URL_S3}/object/public/${env.NEXT_PUBLIC_S3_BUCKET_NAME_IMAGES}/${encodeURIComponent(result.data.fileKey)}`;
+
+        const stripeProductId =
+            typeof existingCourse.stripePriceId === "string"
+                ? (
+                    await stripe.prices.retrieve(existingCourse.stripePriceId)
+                ).product as string
+                : undefined;
+
+        if (stripeProductId) {
+            await stripe.products.update(stripeProductId, {
+                name: result.data.title,
+                description: result.data.smallDescription,
+                images: [thumbnailUrl],
+            });
+        }
+
+        let stripePriceId = existingCourse.stripePriceId;
+
+        if (result.data.price !== existingCourse.price) {
+            const newPrice = await stripe.prices.create({
+                currency: "usd",
+                unit_amount: result.data.price * 100,
+                product: stripeProductId,
+            });
+            stripePriceId = newPrice.id;
+        }
+
         await prisma.course.update({
             where: {
                 id: courseId,
                 userId: user?.user.id as string,
             },
             data: {
-                ...result.data
+                ...result.data,
+                stripePriceId,
             },
         });
 

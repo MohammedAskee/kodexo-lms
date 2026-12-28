@@ -23,37 +23,54 @@ export async function POST(req: Request) {
         return new Response("Webhook Error: Invalid Signature", { status: 400 });
     }
 
-    const session = event.data.object as Stripe.Checkout.Session;
+    if (event.type === "checkout.session.completed") {
+        const session = event.data.object as Stripe.Checkout.Session;
 
-    if(event.type === "checkout.session.completed") {
         const courseId = session.metadata?.courseId;
-        const customerId = session.customer as string;
+        const userId = session.metadata?.userId;
+        const enrollmentId = session.metadata?.enrollmentId;
 
-        if(!courseId) {
-            throw new Error("Course ID is missing in the session metadata.");
+        if (!courseId || !userId) {
+            throw new Error("Missing metadata in the session.");
         }
 
-        const user = await prisma.user.findUnique({
-            where: {
-                stripeCustomerId: customerId
+        try {
+            if (enrollmentId) {
+                await prisma.enrollment.update({
+                    where: {
+                        id: enrollmentId,
+                    },
+                    data: {
+                        userId: userId,
+                        courseId: courseId,
+                        amount: session.amount_total as number,
+                        status: "Active",
+                    }
+                });
+            } else {
+                await prisma.enrollment.upsert({
+                    where: {
+                        userId_courseId: {
+                            userId: userId,
+                            courseId: courseId,
+                        }
+                    },
+                    update: {
+                        amount: session.amount_total as number,
+                        status: "Active",
+                    },
+                    create: {
+                        userId: userId,
+                        courseId: courseId,
+                        amount: session.amount_total as number,
+                        status: "Active",
+                    }
+                });
             }
-        });
-
-        if(!user) {
-            throw new Error("User not found for the given Stripe customer ID.");
+        } catch (error) {
+            console.error("Failed to update enrollment in webhook:", error);
+            return new Response("Webhook handler error", { status: 500 });
         }
-
-        await prisma.enrollment.update({
-            where: {
-                id: session.metadata?.enrollmentId as string
-            },
-            data: {
-                userId: user.id,
-                courseId: courseId,
-                amount: session.amount_total as number,
-                status: "Active",
-            }
-        })
     }
 
     return new Response(null, { status: 200 });

@@ -49,6 +49,7 @@ export async function enrollInCourseAction(courseId: string): Promise<ApiRespons
                 title: true,
                 price: true,
                 slug: true,
+                stripePriceId: true,
             }
         });
 
@@ -121,7 +122,7 @@ export async function enrollInCourseAction(courseId: string): Promise<ApiRespons
                         id: existingEnrollment.id,
                     },
                     data: {
-                        amount: course.price,
+                        amount: course.price * 100,
                         status: "Pending",
                         updatedAt: new Date(),
                     }
@@ -131,7 +132,7 @@ export async function enrollInCourseAction(courseId: string): Promise<ApiRespons
                     data: {
                         userId: user.id,
                         courseId: course.id,
-                        amount: course.price,
+                        amount: course.price * 100,
                         status: "Pending",
                     }
                 });
@@ -141,7 +142,7 @@ export async function enrollInCourseAction(courseId: string): Promise<ApiRespons
                 customer: stripeCustomerId,
                 line_items: [
                     {
-                        price: "price_1Ur3YaDvADxx3dgrPwTYsrL6",
+                        price: course.stripePriceId,
                         quantity: 1,
                     }
                 ],
@@ -162,12 +163,6 @@ export async function enrollInCourseAction(courseId: string): Promise<ApiRespons
         });
 
         checkoutUrl = result.checkoutUrl as string;
-
-        // return {
-        //     status: "success",
-        //     message: "Redirecting to checkout...",
-        //     url: checkoutUrl,   // <-- add `url?: string` to ApiResponse
-        // };
 
     } catch (error) {
 

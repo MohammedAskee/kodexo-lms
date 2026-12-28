@@ -128,7 +128,6 @@ export function CourseStructure({ data }: iAppProps) {
 
         if (!over || active.id === over.id) return;
 
-        const activeId = active.id;
         const overId = over.id;
         const activeType = active.data.current?.type as 'chapter' | 'lesson';
         const overType = over.data.current?.type as 'chapter' | 'lesson';
