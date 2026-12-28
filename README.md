@@ -13,7 +13,7 @@ Kodexo is a full-stack course platform for publishing, selling, and completing o
 - Stripe checkout and webhook-based enrollment activation
 - Student enrollment and lesson progress tracking
 - Enrollment statistics and recent-course dashboards
-- S3-compatible object storage
+- Supabase Storage through its S3-compatible endpoint
 - Bot protection and upload rate limiting with Arcjet
 
 ## Tech Stack
@@ -24,7 +24,7 @@ Kodexo is a full-stack course platform for publishing, selling, and completing o
 - Prisma 7 and PostgreSQL
 - Better Auth
 - Stripe
-- AWS S3-compatible storage
+- Supabase Storage (S3-compatible)
 - Resend
 - Arcjet
 - Recharts and TipTap
@@ -36,7 +36,7 @@ Kodexo is a full-stack course platform for publishing, selling, and completing o
 - A PostgreSQL database
 - A GitHub OAuth application
 - A Resend account and API key
-- An S3-compatible storage service
+- A Supabase project with Storage enabled
 - A Stripe account
 - An Arcjet account
 
@@ -60,13 +60,13 @@ RESEND_API_KEY=""
 # Arcjet
 ARCJET_KEY=""
 
-# S3-compatible storage
+# Supabase Storage (S3-compatible)
 AWS_ACCESS_KEY_ID=""
 AWS_SECRET_ACCESS_KEY=""
-AWS_REGION="auto"
-AWS_ENDPOINT_URL_S3="https://example.r2.cloudflarestorage.com"
-NEXT_PUBLIC_S3_BUCKET_NAME_IMAGES="kodexo"
-NEXT_PUBLIC_AWS_URL_S3="https://example-public-storage-url"
+AWS_REGION="eu-central-1"
+AWS_ENDPOINT_URL_S3="https://YOUR_PROJECT_REF.storage.supabase.co/storage/v1/s3"
+NEXT_PUBLIC_S3_BUCKET_NAME_IMAGES="your-public-bucket"
+NEXT_PUBLIC_AWS_URL_S3="https://YOUR_PROJECT_REF.storage.supabase.co/storage/v1"
 
 # Stripe
 STRIPE_SECRET_KEY=""
@@ -87,7 +87,19 @@ http://localhost:3000/api/auth/callback/github
 
 Use the deployed origin and `/api/auth/callback/github` path for production.
 
-For S3-compatible storage, configure the bucket for public reads when using `NEXT_PUBLIC_AWS_URL_S3` to serve course and lesson media. The upload API also requires server-side credentials that can write to the configured bucket.
+### Supabase Storage setup
+
+Course thumbnails, lesson thumbnails, and lesson videos are stored in Supabase Storage. Kodexo uses Supabase's S3-compatible API for server-side uploads and deletes, while public media URLs use Supabase's public Storage URL.
+
+Create a Supabase Storage bucket and configure it for public reads if course and lesson media should be accessible to unauthenticated visitors. The application requires server-side credentials that can write and delete objects in that bucket.
+
+- `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`: Supabase Storage S3 credentials.
+- `AWS_REGION`: the Supabase project storage region.
+- `AWS_ENDPOINT_URL_S3`: the project endpoint ending in `/storage/v1/s3`.
+- `NEXT_PUBLIC_S3_BUCKET_NAME_IMAGES`: the Supabase bucket name.
+- `NEXT_PUBLIC_AWS_URL_S3`: the public Supabase Storage API base ending in `/storage/v1`.
+
+`lib/env.ts` validates every storage variable at startup. The application will not start with missing or empty values for `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `AWS_ENDPOINT_URL_S3`, `NEXT_PUBLIC_S3_BUCKET_NAME_IMAGES`, or `NEXT_PUBLIC_AWS_URL_S3`.
 
 ## Local Setup
 
@@ -182,7 +194,7 @@ Before deploying:
 2. Configure all server and public environment variables.
 3. Set `BETTER_AUTH_URL` to the deployed HTTPS origin.
 4. Add the production GitHub OAuth callback.
-5. Configure the public S3 bucket URL and upload permissions.
+5. Create or verify the public Supabase Storage bucket and configure the S3 endpoint, credentials, region, public URL, and upload permissions.
 6. Register `/api/webhook/stripe` in Stripe.
 7. Apply migrations with `pnpm exec prisma migrate deploy`.
 8. Run `pnpm build` and deploy the Next.js application.
